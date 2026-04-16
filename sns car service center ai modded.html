@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S&S Car Care – Enterprise AI System</title>
+    <style>
+        :root {
+            --bg: #050505;
+            --surface: #0d0d0e;
+            --surface-hover: #141416;
+            --primary: #dc2626; /* Pro Red */
+            --primary-glow: rgba(220, 38, 38, 0.2);
+            --border: #1f1f23;
+            --text: #ffffff;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --glass: rgba(5, 5, 5, 0.8);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body { 
+            margin: 0; 
+            background: var(--bg); 
+            color: var(--text); 
+            min-height: 100vh; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+
+        .hide { display: none !important; }
+        .animate-fade { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Login Screen */
+        .login-screen { 
+            height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            background: radial-gradient(circle at center, #1a0505 0%, #050505 100%);
+        }
+        .login-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+            text-align: center;
+        }
+
+        /* Top Navigation */
+        .navbar {
+            backdrop-filter: blur(15px);
+            background: var(--glass);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-links { display: flex; gap: 5px; }
+        .nav-tab {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-tab:hover { color: var(--text); background: var(--surface-hover); }
+        .nav-tab.active { 
+            color: var(--text); 
+            background: var(--primary); 
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        /* Layout Structure */
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            height: 100%;
+        }
+
+        /* Forms */
+        .label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; margin-top: 15px; letter-spacing: 0.5px; }
+        input, select, textarea {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        button:hover { filter: brightness(1.2); transform: translateY(-1px); }
+        button.secondary { background: #1e1e1e; border: 1px solid var(--border); color: var(--text); }
+
+        /* AI Section */
+        .ai-header {
+            background: linear-gradient(to right, #2d0a0a, #050505);
+            border-radius: 16px;
+            padding: 40px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .ai-input-box {
+            position: relative;
+            max-width: 700px;
+            margin: 20px auto 0;
+        }
+        .ai-input-box input {
+            padding: 18px 100px 18px 24px;
+            border-radius: 30px;
+            font-size: 16px;
+            background: rgba(0,0,0,0.8);
+        }
+        .ai-input-box button {
+            position: absolute; right: 6px; top: 6px; bottom: 6px;
+            border-radius: 25px; padding: 0 20px;
+        }
+        .ai-result {
+            background: #000; border-radius: 12px; padding: 25px;
+            margin-top: 20px; border: 1px solid var(--border);
+            line-height: 1.7; font-size: 15px; color: #e2e8f0;
+        }
+
+        /* Grid */
+        .grid { display: grid; gap: 24px; }
+        .grid-cols-12 { grid-template-columns: repeat(12, 1fr); }
+        .span-8 { grid-column: span 8; }
+        .span-4 { grid-column: span 4; }
+
+        @media (max-width: 1024px) {
+            .span-8, .span-4 { grid-column: span 12; }
+            .navbar { flex-direction: column; height: auto; padding: 15px; gap: 15px; }
+        }
+
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); padding: 20px; border-radius: 12px; border-left: 4px solid var(--primary); }
+        .stat-val { font-size: 26px; font-weight: 800; margin-top: 5px; }
+
+        /* Tables */
+        .table-wrap { overflow-x: auto; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px 15px; font-size: 11px; color: var(--text-muted); border-bottom: 1px solid var(--border); text-transform: uppercase; }
+        td { padding: 15px; font-size: 14px; border-bottom: 1px solid #161618; }
+        .badge { background: #1a1a1c; padding: 4px 8px; border-radius: 5px; font-weight: bold; font-family: monospace; }
+
+        /* Toast */
+        #toast {
+            position: fixed; bottom: 20px; right: 20px;
+            background: #1a1a1c; border: 1px solid var(--primary);
+            padding: 12px 20px; border-radius: 10px; font-size: 13px;
+            z-index: 2000; display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Loading */
+        .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; animation: rot 0.6s linear infinite; }
+        @keyframes rot { to { transform: rotate(360deg); } }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; background: white; color: black; padding: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Print Section -->
+<div id="printArea" style="display:none;">
+    <h1 style="text-align:center; border-bottom:2px solid #000; padding-bottom:10px;">S&S CAR CARE CENTER</h1>
+    <div style="display:flex; justify-content:space-between; margin: 20px 0;">
+        <div id="printCust"></div>
+        <div id="printDate" style="text-align:right;"></div>
+    </div>
+    <table style="width:100%; border: 1px solid #000; border-collapse: collapse;">
+        <tr style="background:#eee;">
+            <th style="padding:10px; border:1px solid #000; color:black;">Service Description</th>
+            <th style="padding:10px; border:1px solid #000; text-align:right; color:black;">Amount (LKR)</th>
+        </tr>
+        <tr>
+            <td id="printWork" style="padding:15px; border:1px solid #000; height:300px; vertical-align:top; white-space:pre-wrap;"></td>
+            <td id="printAmt" style="padding:15px; border:1px solid #000; text-align:right; vertical-align:top; font-weight:bold;"></td>
+        </tr>
+    </table>
+    <h3 style="text-align:right; margin-top:20px;">TOTAL: LKR <span id="printTotal"></span></h3>
+</div>
+
+<!-- Login -->
+<div id="loginView" class="login-screen">
+    <div class="login-card animate-fade">
+        <div style="width:60px; height:60px; background:var(--primary); border-radius:12px; margin:0 auto 20px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:28px;">S</div>
+        <h2 style="margin:0; font-size:24px; letter-spacing:-1px;">S&S COMMAND</h2>
+        <p style="color:var(--text-muted); font-size:13px; margin-top:5px;">Staff Authentication Required</p>
+        
+        <div class="label">Profile</div>
+        <select id="empSelect">
+            <option value="">Select User</option>
+            <option value="Sudesh">Sudesh (Owner)</option>
+            <option value=""> (Manager)</option>
+        </select>
+        
+        <div class="label">Passcode</div>
+        <input type="password" id="passInput" placeholder="••••">
+        
+        <button id="loginBtn" style="width:100%; margin-top:25px;">Open Terminal</button>
+        <p id="loginErr" style="color:var(--primary); font-size:12px; margin-top:15px; display:none; font-weight:700;">Invalid Credentials</p>
+    </div>
+</div>
+
+<!-- App -->
+<div id="appView" class="hide">
+    <nav class="navbar">
+        <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:36px; height:36px; background:var(--primary); border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:900;">S</div>
+            <div style="line-height:1;">
+                <div style="font-weight:900; font-size:14px;">S&S CAR CARE</div>
+                <div style="font-size:10px; color:var(--text-muted);">ENTERPRISE V2</div>
+            </div>
+        </div>
+        
+        <div class="nav-links">
+            <div class="nav-tab active" data-tab="tab-queue">Service Queue</div>
+            <div class="nav-tab" data-tab="tab-book">Calendar</div>
+            <div class="nav-tab" data-tab="tab-fin">Financials</div>
+            <div class="nav-tab" data-tab="tab-ai">AI Tech Specs</div>
+        </div>
+        
+        <div style="display:flex; align-items:center; gap:15px;">
+            <div style="text-align:right;">
+                <div id="userBadge" style="font-size:12px; font-weight:700;">---</div>
+                <div style="font-size:9px; color:var(--success); font-weight:800;">ONLINE</div>
+            </div>
+            <button class="secondary" id="logoutBtn" style="padding:6px 12px; font-size:11px;">Exit</button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Service Queue -->
+        <section id="tab-queue" class="animate-fade">
+            <div class="grid grid-cols-12">
+                <div class="card span-4">
+                    <h3>Vehicle Registration</h3>
+                    <div class="label">Job Date</div>
+                    <input type="date" id="c_date">
+                    <div class="label">Customer Name</div>
+                    <input type="text" id="c_name">
+                    <div class="label">Phone</div>
+                    <input type="text" id="c_phone">
+                    <div class="label">Vehicle No</div>
+                    <input type="text" id="c_plate">
+                    <div class="label">Amount (LKR)</div>
+                    <input type="number" id="c_amount">
+                    <div class="label">Tasks Performed</div>
+                    <textarea id="c_work" rows="5"></textarea>
+                    
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px;">
+                        <button id="saveBtn">Save Entry</button>
+                        <button class="secondary" id="printBtn">Invoice</button>
+                    </div>
+                </div>
+                <div class="card span-8">
+                    <h3 style="margin-bottom:15px;">Live Queue</h3>
+                    <div class="table-wrap">
+                        <table id="entryTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Client</th>
+                                    <th>Vehicle</th>
+                                    <th>Total</th>
+                                    <th>By</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bookings -->
+        <section id="tab-book" class="hide animate-fade">
+            <div class="grid grid-cols-12">
+                <div class="card span-4">
+                    <h3>New Appointment</h3>
+                    <div class="label">Target Date</div>
+                    <input type="date" id="b_date">
+                    <div class="label">Customer</div>
+                    <input type="text" id="b_name">
+                    <div class="label">Vehicle No</div>
+                    <input type="text" id="b_plate">
+                    <div class="label">Service Required</div>
+                    <textarea id="b_work" rows="3"></textarea>
+                    <button id="saveBookBtn" style="width:100%; margin-top:20px;">Book Slot</button>
+                </div>
+                <div class="card span-8">
+                    <h3>Upcoming Schedule</h3>
+                    <div class="table-wrap">
+                        <table id="bookTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Vehicle</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Financial Intelligence -->
+        <section id="tab-fin" class="hide animate-fade">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="label" style="margin:0;">Gross Revenue</div>
+                    <div class="stat-val" id="statRev">LKR 0</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #666;">
+                    <div class="label" style="margin:0;">Expenditure</div>
+                    <div class="stat-val" id="statExp" style="color:var(--primary);">LKR 0</div>
+                </div>
+                <div class="stat-card" style="border-left-color: var(--success);">
+                    <div class="label" style="margin:0;">Net Margin</div>
+                    <div class="stat-val" id="statNet" style="color:var(--success);">LKR 0</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-12">
+                <div class="card span-4">
+                    <h3>Log Expense</h3>
+                    <div class="label">Expense Item</div>
+                    <input type="text" id="e_name" placeholder="Parts, Rent, Utility...">
+                    <div class="label">Cost (LKR)</div>
+                    <input type="number" id="e_amt">
+                    <button id="saveExpBtn" style="width:100%; margin-top:20px;">Add Record</button>
+                </div>
+                <div class="card span-8">
+                    <h3>Expense Ledger</h3>
+                    <div class="table-wrap">
+                        <table id="expTable">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Date</th>
+                                    <th style="text-align:right;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Diagnostic -->
+        <section id="tab-ai" class="hide animate-fade">
+            <div class="ai-header">
+                <h1 style="margin:0; font-size:36px; font-weight:900; letter-spacing:-1.5px;">TECH-AI CO-PILOT</h1>
+                <p style="color:var(--text-muted); margin-top:5px;">Query technical specifications or describe mechanical symptoms</p>
+                <div class="ai-input-box">
+                    <input type="text" id="aiQuery" placeholder="e.g. 'Toyota Aqua oil capacity' or 'What causes clicking sound when turning?'">
+                    <button id="aiBtn">
+                        <span id="aiBtnText">Ask AI</span>
+                        <div id="aiLoading" class="spinner hide"></div>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="aiResultBox" class="card hide animate-fade">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h3 id="aiTitle" style="color:var(--primary); font-size:14px;">DIAGNOSTIC DATA</h3>
+                    <button class="secondary" style="padding:4px 10px; font-size:11px;" onclick="document.getElementById('aiResultBox').classList.add('hide')">Clear</button>
+                </div>
+                <div id="aiContent" class="ai-result"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="toast" class="hide animate-fade">
+    <div style="width:8px; height:8px; background:var(--primary); border-radius:50%;"></div>
+    <span id="toastMsg">Success</span>
+</div>
+
+<script>
+    // LOCAL STORAGE DATA LAYER
+    const KEYS = { entries: 'sns_entries', books: 'sns_books', exps: 'sns_exps' };
+
+    function loadStore() {
+        store.entries = JSON.parse(localStorage.getItem(KEYS.entries) || '[]');
+        store.books   = JSON.parse(localStorage.getItem(KEYS.books)   || '[]');
+        store.exps    = JSON.parse(localStorage.getItem(KEYS.exps)    || '[]');
+    }
+
+    function saveEntries() { localStorage.setItem(KEYS.entries, JSON.stringify(store.entries)); }
+    function saveBooks()   { localStorage.setItem(KEYS.books,   JSON.stringify(store.books));   }
+    function saveExps()    { localStorage.setItem(KEYS.exps,    JSON.stringify(store.exps));     }
+
+    function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+    const apiKey = ""; 
+
+    let staff = "";
+    const store = { entries: [], books: [], exps: [] };
+
+    // AI SERVICE
+    async function getAIDiagnostic(q) {
+        const btn = document.getElementById('aiBtnText');
+        const load = document.getElementById('aiLoading');
+        btn.classList.add('hide');
+        load.classList.remove('hide');
+
+        const system = "You are a professional automotive engineering consultant for S&S Car Care. Provide technical specs (oil grade, viscosity, fluid capacity) or mechanical diagnostic possibilities. Use bullet points and clear headings. Be concise but professional.";
+
+        try {
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: q }] }],
+                    systemInstruction: { parts: [{ text: system }] }
+                })
+            });
+            const res = await resp.json();
+            const text = res.candidates?.[0]?.content?.parts?.[0]?.text || "Diagnostic failed. Try again.";
+            
+            document.getElementById('aiContent').innerHTML = text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            document.getElementById('aiResultBox').classList.remove('hide');
+            document.getElementById('aiTitle').textContent = `AI ANALYSIS: ${q.toUpperCase()}`;
+        } catch (e) {
+            msg("AI Offline - Check Connection");
+        } finally {
+            btn.classList.remove('hide');
+            load.classList.add('hide');
+        }
+    }
+
+    // UTILS
+    function msg(t) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = t;
+        toast.classList.remove('hide');
+        setTimeout(() => toast.classList.add('hide'), 3000);
+    }
+
+    function tab(id) {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`[data-tab="${id}"]`).classList.add('active');
+        ['tab-queue', 'tab-book', 'tab-fin', 'tab-ai'].forEach(s => document.getElementById(s).classList.add('hide'));
+        document.getElementById(id).classList.remove('hide');
+    }
+
+    function sync() {
+        const eBody = document.querySelector('#entryTable tbody');
+        eBody.innerHTML = store.entries.map(e => `
+            <tr>
+                <td>${e.date}</td>
+                <td><strong>${e.name}</strong><br><small style="color:#666">${e.phone||''}</small></td>
+                <td><span class="badge">${e.plate}</span></td>
+                <td style="font-weight:800;">LKR ${Number(e.amount).toLocaleString()}</td>
+                <td style="color:var(--primary); font-weight:700; font-size:12px;">${e.staff}</td>
+            </tr>
+        `).join('');
+
+        const bBody = document.querySelector('#bookTable tbody');
+        bBody.innerHTML = store.books.map(b => `
+            <tr>
+                <td>${b.date}</td>
+                <td><strong>${b.name}</strong></td>
+                <td><span class="badge">${b.plate}</span></td>
+                <td><button class="secondary" style="padding:4px 8px; font-size:10px;" onclick="window.activeBook('${b.id}')">Activate</button></td>
+            </tr>
+        `).join('');
+
+        const exBody = document.querySelector('#expTable tbody');
+        exBody.innerHTML = store.exps.map(ex => `
+            <tr>
+                <td><strong>${ex.name}</strong></td>
+                <td style="color:#666">${ex.date}</td>
+                <td style="text-align:right; font-weight:800; color:var(--primary);">LKR ${Number(ex.amt).toLocaleString()}</td>
+            </tr>
+        `).join('');
+
+        const rev = store.entries.reduce((s,i) => s + (Number(i.amount)||0), 0);
+        const exp = store.exps.reduce((s,i) => s + (Number(i.amt)||0), 0);
+        document.getElementById('statRev').textContent = `LKR ${rev.toLocaleString()}`;
+        document.getElementById('statExp').textContent = `LKR ${exp.toLocaleString()}`;
+        document.getElementById('statNet').textContent = `LKR ${(rev - exp).toLocaleString()}`;
+    }
+
+    // DATA INIT
+    function init() {
+        loadStore();
+        sync();
+    }
+
+    // ACTIONS
+    document.getElementById('loginBtn').onclick = () => {
+        const s = document.getElementById('empSelect').value;
+        const p = document.getElementById('passInput').value;
+        const keys = { Sudesh: '1', Thihari: '2' };
+        if (s && keys[s] === p) {
+            staff = s;
+            document.getElementById('loginView').classList.add('hide');
+            document.getElementById('appView').classList.remove('hide');
+            document.getElementById('userBadge').textContent = s;
+            document.getElementById('c_date').valueAsDate = new Date();
+        } else {
+            document.getElementById('loginErr').style.display = 'block';
+        }
+    };
+
+    document.getElementById('saveBtn').onclick = () => {
+        const d = {
+            date: document.getElementById('c_date').value,
+            name: document.getElementById('c_name').value,
+            phone: document.getElementById('c_phone').value,
+            plate: document.getElementById('c_plate').value,
+            amount: Number(document.getElementById('c_amount').value),
+            work: document.getElementById('c_work').value,
+            staff: staff
+        };
+        if(!d.name || !d.amount) return msg("Fields Required");
+        d.id = genId();
+        store.entries.unshift(d);
+        saveEntries();
+        sync();
+        msg("Entry Recorded");
+        ['c_name','c_phone','c_plate','c_amount','c_work'].forEach(i => document.getElementById(i).value = '');
+    };
+
+    document.getElementById('saveBookBtn').onclick = () => {
+        const d = {
+            date: document.getElementById('b_date').value,
+            name: document.getElementById('b_name').value,
+            plate: document.getElementById('b_plate').value,
+            work: document.getElementById('b_work').value
+        };
+        d.id = genId();
+        store.books.push(d);
+        store.books.sort((a,b) => new Date(a.date) - new Date(b.date));
+        saveBooks();
+        sync();
+        msg("Slot Booked");
+        ['b_name','b_plate','b_work'].forEach(i => document.getElementById(i).value = '');
+    };
+
+    document.getElementById('saveExpBtn').onclick = () => {
+        const d = {
+            name: document.getElementById('e_name').value,
+            amt: Number(document.getElementById('e_amt').value),
+            date: new Date().toLocaleDateString()
+        };
+        d.id = genId();
+        store.exps.push(d);
+        saveExps();
+        sync();
+        msg("Expense Logged");
+        ['e_name','e_amt'].forEach(i => document.getElementById(i).value = '');
+    };
+
+    window.activeBook = (id) => {
+        const b = store.books.find(x => x.id === id);
+        document.getElementById('c_name').value = b.name;
+        document.getElementById('c_plate').value = b.plate;
+        document.getElementById('c_work').value = b.work;
+        document.getElementById('c_date').value = b.date;
+        store.books = store.books.filter(x => x.id !== id);
+        saveBooks();
+        sync();
+        tab('tab-queue');
+    };
+
+    document.getElementById('aiBtn').onclick = () => {
+        const q = document.getElementById('aiQuery').value;
+        if(q) getAIDiagnostic(q);
+    };
+
+    document.getElementById('printBtn').onclick = () => {
+        document.getElementById('printCust').innerHTML = `<strong>CLIENT:</strong> ${document.getElementById('c_name').value || 'VALUED CUSTOMER'}<br><strong>VEHICLE:</strong> ${document.getElementById('c_plate').value || 'N/A'}`;
+        document.getElementById('printDate').textContent = `DATE: ${document.getElementById('c_date').value}`;
+        document.getElementById('printWork').textContent = document.getElementById('c_work').value;
+        const amt = Number(document.getElementById('c_amount').value).toLocaleString();
+        document.getElementById('printAmt').textContent = amt;
+        document.getElementById('printTotal').textContent = amt;
+        window.print();
+    };
+
+    document.getElementById('logoutBtn').onclick = () => location.reload();
+    document.querySelectorAll('.nav-tab').forEach(t => t.onclick = () => tab(t.dataset.tab));
+
+    init();
+</script>
+</body>
+</html>
